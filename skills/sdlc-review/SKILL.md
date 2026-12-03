@@ -94,6 +94,27 @@ Record each instruction that you did not follow.
 Pass a path target to each review. If a review does not accept a path, run it on the
 full diff, and drop its findings outside the path.
 
+### Do not report
+
+Step 7 uses this list. In this step, collect all findings. Do not omit a finding because of the list.
+
+1. A risk that needs preconditions that are not likely.
+2. Defense in depth when the main defense is enough.
+3. A recommendation to use a different library.
+4. A missing error handler when the code already handles the error.
+5. An issue in code that the diff does not change, when the issue was there before the diff.
+6. A finding whose recommended change goes against a convention of the repository.
+
+An issue was there before the diff when the base branch has it and no changed line causes it.
+
+The list never drops these findings:
+
+- A finding that matches a row of `references/security-checklist.md`.
+- A test failure.
+- A CI failure.
+- A defect that the diff causes in code that it does not change, such as a caller that the diff breaks.
+- A MUST FIX security finding when `person.experience` is `new`.
+
 ## Step 4 — Judge the existing pull request comments
 
 If the target has no pull request, skip this step.
@@ -191,6 +212,12 @@ Merge the findings from Steps 3 to 6 into one list:
 | CONSIDER FIXING | A style improvement, a simplification, a performance improvement, or a low security finding |
 | NIT PICK | A cosmetic item: a typo, wording, whitespace |
 
+- **Apply the "Do not report" list.** Drop each finding that matches an item of the "Do not report" list of Step 3.
+  - Do not drop a finding that the list never drops. This rule wins over each item of the list.
+  - Do not drop a finding with a source from Step 4.
+  - Mark a kept finding `[outside the diff]` when it is about code that the diff does not change.
+  - Count each dropped finding under the first list item that it matches.
+  - Record each dropped MUST FIX finding of item 5 as an existing issue, with its `path:line` and one sentence.
 - **Write the PRAISE paragraph.** Two to four sentences about real work in the diff
   that is done well. Do not invent praise.
 - **Sort** by priority. **Number** each item across the list.
@@ -200,8 +227,12 @@ Merge the findings from Steps 3 to 6 into one list:
 - **Mark simple fixes** with `[suggested fix available]` when the fix replaces one
   line or a few adjacent lines and has no design decision. Prepare the replacement.
 
-Show the full list to the person. In handoff mode, return the handoff report and
-stop.
+Show the full list to the person. Before the list, write these lines when they apply:
+
+- If Step 7 dropped a finding, one line with the count for each list item, for example `Dropped by the "Do not report" list: item 1: 2, item 4: 1`.
+- For each existing issue, one line: `Existing issue, not from this change: <path:line>, <one sentence>`.
+
+In handoff mode, put the same lines under "Gaps", return the handoff report, and stop.
 
 ## Handoff report (handoff mode only)
 
@@ -226,6 +257,8 @@ Diff size: <count> non-generated lines
 ### Gaps
 
 - <a review that did not run, a check that was unconfirmed, or "None">
+- <`Dropped by the "Do not report" list: item <n>: <count>, item <n>: <count>`, when Step 7 dropped a finding>
+- <`Existing issue, not from this change: <path:line>, <one sentence>`, one line for each existing issue>
 ````
 
 Include every item, of all priorities. Write "Required change" so that an engineer
@@ -292,3 +325,5 @@ approve or request-changes command of the forge.
 - Do not count a generated file toward the limit.
 - Do not create a child item or open a pull request in this skill.
 - Do not test against a production instance.
+- Do not omit a finding in Step 3 because of the "Do not report" list. Step 7 applies it.
+- Do not drop a finding that matches a row of the security checklist.
