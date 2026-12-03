@@ -200,6 +200,48 @@ check_code_check_rule() {
     require_text "$file" 'Do not drop a finding because you cannot confirm it.'
 }
 
+# shellcheck disable=SC2016,SC2329
+check_skipped_files_rule() {
+    local file=sdlc-review/SKILL.md
+    local s3_start='## Step 3 — Run the reviews' s3_end='## Step 4 — '
+    local sub_start='### Files that the size count skips' sub_end='### Do not report'
+    local read_start='Read the diff of each of these files in full' read_end='Item 4 does not cover these files:'
+    local s7_start='## Step 7 — Consolidate the findings' s7_end='## Handoff report'
+    local hr_start='### Gaps' hr_end='- <`Dropped by the code check: <count>`'
+    local s7_line='- For each path that Step 3 recorded, one line: `Not read in full: <path>`.'
+    local hr_line='- <`Not read in full: <path>`, one line for each path that Step 3 recorded>'
+
+    require_text sdlc-crew/references/forges/README.md 'The size count is not the review scope.'
+    require_text sdlc-crew/references/forges/README.md 'Step 3 of the `sdlc-review` skill names them.'
+
+    require_text_in_section "$file" "$s3_start" "$sub_start" '4. Read the files of the first list of "Files that the size count skips" yourself in'
+    require_text_in_section "$file" "$s3_start" "$sub_start" 'every case. Do this even when a `code-review` skill ran, because a review skill'
+    require_text_in_section "$file" "$s3_start" "$s3_end" "$sub_start"
+    require_text_in_section "$file" "$sub_start" "$sub_end" 'The size count of Step 2 is not the review scope.'
+    require_text_in_section "$file" "$sub_start" "$read_start" 'still part of the diff under review.'
+    require_text_in_section "$file" "$read_start" "$read_end" '- A migration: a file whose path has `migrations/` with a digit as the next character.'
+    require_text_in_section "$file" "$read_start" "$read_end" '- A file whose name ends in `.po`, `.pot`, `.svg`, or `.snap`.'
+    require_text_in_section "$file" "$read_start" "$read_end" 'Look for the defects that item 2 of this step lists.'
+    require_text_in_section "$file" "$read_start" "$read_end" 'Apply `references/security-checklist.md` to these files.'
+    require_text_in_section "$file" "$read_start" "$read_end" 'Do not skip such a file by choice.'
+    require_text_in_section "$file" "$read_start" "$read_end" 'If you cannot read its diff in full, record its path.'
+    require_text_in_section "$file" "$read_start" "$read_end" 'For example, the diff is too large for your context, or a tool fails.'
+    require_text_in_section "$file" "$read_start" "$read_end" 'Step 7 writes one line for it.'
+    require_text_in_section "$file" "$read_end" "$sub_end" '- A lock file.'
+    require_text_in_section "$file" "$read_end" "$sub_end" '- A file whose name ends in `.min.js`, `.min.css`, `.map`, or `.mo`.'
+    require_text_in_section "$file" "$read_end" "$sub_end" '- A binary file.'
+    require_text_in_section "$file" "$read_end" "$sub_end" '- A file in a `dist/`, `build/`, `vendor/`, or `node_modules/` directory.'
+    require_text_in_section "$file" "$read_end" "$sub_end" 'The second list wins when a file matches both lists.'
+    require_text_in_section "$file" "$read_end" "$sub_end" 'Record no path for a file of the second list.'
+    require_text_in_section "$file" "$read_end" "$sub_end" 'The second list changes no other item of this step.'
+    require_text_in_section "$file" "$read_end" "$sub_end" 'The secret scan, the dependency audit, item 2, and the security checklist apply to these files as before.'
+
+    require_text_in_section "$file" "$s7_start" "$s7_end" "$s7_line"
+    require_text_in_section "$file" "$s7_line" '- If the code check dropped a finding' "$s7_line"
+    require_text_in_section "$file" "$hr_start" "$hr_end" "$hr_line"
+    require_text "$file" 'Do not use the size count as the review scope.'
+}
+
 run_rule_check() {
     local before=$rule_failures
     "$1"
@@ -211,6 +253,7 @@ run_rule_check() {
 run_rule_check check_untrusted_text_rule "untrusted text rule"
 run_rule_check check_do_not_report_list "do not report list"
 run_rule_check check_code_check_rule "code check rule"
+run_rule_check check_skipped_files_rule "skipped files rule"
 
 if command -v uvx >/dev/null 2>&1; then
     for skill in "$SKILLS_DIR"/*/; do
