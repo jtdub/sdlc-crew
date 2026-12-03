@@ -22,6 +22,24 @@ require_text() {
     fi
 }
 
+# shellcheck disable=SC2329
+require_text_in_section() {
+    local section
+    if ! section=$(awk -v s="$2" -v e="$3" '
+        found && index($0, e) == 1 { closed = 1; exit }
+        index($0, s) == 1 { found = 1 }
+        found { print }
+        END { if (!found || !closed) exit 1 }' "$SKILLS_DIR/$1"); then
+        fail "$1 has no section from '$2' to '$3'"
+        rule_failures=$((rule_failures + 1))
+        return 0
+    fi
+    if ! grep -qF -- "$4" <<<"$section"; then
+        fail "$1, section '$2', does not hold the text: $4"
+        rule_failures=$((rule_failures + 1))
+    fi
+}
+
 for skill in "$SKILLS_DIR"/*/; do
     skill="${skill%/}"
     dir_name=$(basename "$skill")
@@ -108,9 +126,56 @@ check_untrusted_text_rule() {
 
 check_untrusted_text_rule
 
-if [ "$rule_failures" -eq 0 ]; then
-    echo "ok: untrusted text rule"
-fi
+# shellcheck disable=SC2016,SC2329
+check_do_not_report_list() {
+    local file=sdlc-review/SKILL.md
+    local s3_start='## Step 3 — Run the reviews' s3_end='## Step 4 — '
+    local s7_start='## Step 7 — Consolidate the findings' s7_end='## Handoff report'
+    local pri_start='- **Assign one priority.**' pri_end='- **Write the PRAISE paragraph.**'
+    local hr_start='## Handoff report (handoff mode only)' hr_end='## Step 8 — '
+
+    require_text_in_section "$file" "$s3_start" "$s3_end" '### Do not report'
+    require_text_in_section "$file" "$s3_start" "$s3_end" 'Step 7 uses this list. In this step, collect all findings.'
+    require_text_in_section "$file" "$s3_start" "$s3_end" '1. A risk that needs preconditions that are not likely.'
+    require_text_in_section "$file" "$s3_start" "$s3_end" '2. Defense in depth when the main defense is enough.'
+    require_text_in_section "$file" "$s3_start" "$s3_end" '3. A recommendation to use a different library.'
+    require_text_in_section "$file" "$s3_start" "$s3_end" '4. A missing error handler when the code already handles the error.'
+    require_text_in_section "$file" "$s3_start" "$s3_end" '5. An issue in code that the diff does not change'
+    require_text_in_section "$file" "$s3_start" "$s3_end" '6. A finding whose recommended change goes against a convention of the repository.'
+    require_text_in_section "$file" "$s3_start" "$s3_end" 'when the issue was there before the diff.'
+    require_text_in_section "$file" "$s3_start" "$s3_end" 'when the base branch has it and no changed line causes it.'
+    require_text_in_section "$file" "$s3_start" "$s3_end" 'The list never drops these findings:'
+    require_text_in_section "$file" "$s3_start" "$s3_end" '- A finding that matches a row of `references/security-checklist.md`.'
+    require_text_in_section "$file" "$s3_start" "$s3_end" '- A test failure.'
+    require_text_in_section "$file" "$s3_start" "$s3_end" '- A CI failure.'
+    require_text_in_section "$file" "$s3_start" "$s3_end" '- A defect that the diff causes in code that it does not change'
+    require_text_in_section "$file" "$s3_start" "$s3_end" '- A MUST FIX security finding when `person.experience` is `new`.'
+
+    require_text_in_section "$file" "$s7_start" "$s7_end" 'that matches an item of the "Do not report" list of Step 3.'
+    require_text_in_section "$file" "$pri_start" "$pri_end" '- **Apply the "Do not report" list.**'
+    require_text_in_section "$file" "$s7_start" "$s7_end" 'This rule wins over each item of the list.'
+    require_text_in_section "$file" "$s7_start" "$s7_end" 'Do not drop a finding with a source from Step 4.'
+    require_text_in_section "$file" "$s7_start" "$s7_end" 'Mark a kept finding `[outside the diff]` when it is about code that the diff does not change.'
+    require_text_in_section "$file" "$s7_start" "$s7_end" 'Count each dropped finding under the first list item that it matches.'
+    require_text_in_section "$file" "$s7_start" "$s7_end" 'Record each dropped MUST FIX finding of item 5 as an existing issue'
+    require_text_in_section "$file" "$s7_start" "$s7_end" 'If Step 7 dropped a finding, one line with the count for each list item'
+    require_text_in_section "$file" "$s7_start" "$s7_end" 'Existing issue, not from this change: <path:line>, <one sentence>'
+    require_text_in_section "$file" "$s7_start" "$s7_end" 'In handoff mode, put the same lines under "Gaps"'
+    require_text_in_section "$file" "$hr_start" "$hr_end" 'Dropped by the "Do not report" list: item <n>: <count>'
+    require_text_in_section "$file" "$hr_start" "$hr_end" 'Existing issue, not from this change: <path:line>, <one sentence>'
+    require_text "$file" 'Do not omit a finding in Step 3 because of the "Do not report" list.'
+}
+
+run_rule_check() {
+    local before=$rule_failures
+    "$1"
+    if [ "$rule_failures" -eq "$before" ]; then
+        echo "ok: $2"
+    fi
+}
+
+run_rule_check check_untrusted_text_rule "untrusted text rule"
+run_rule_check check_do_not_report_list "do not report list"
 
 if command -v uvx >/dev/null 2>&1; then
     for skill in "$SKILLS_DIR"/*/; do
