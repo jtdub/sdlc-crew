@@ -114,3 +114,6 @@ git diff --numstat "origin/$BASE_BRANCH...HEAD" | awk '
 ```
 
 The result is `DIFF_LINES`. Compare it with `limits.max_pr_lines`.
+
+The size count is not the review scope. A review still reads some files that the count
+skips, such as a migration. Step 3 of the `sdlc-review` skill names them.
