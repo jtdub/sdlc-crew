@@ -370,6 +370,7 @@ approve or request-changes command of the forge.
 - Do not put a design decision in a suggestion block. Offer prose instead.
 - Do not propose a split for a diff at or under the limit.
 - Do not count a generated file toward the limit.
+- Do not use the size count as the review scope. Read each migration that the diff changes.
 - Do not create a child item or open a pull request in this skill.
 - Do not test against a production instance.
 - Do not omit a finding in Step 3 because of the "Do not report" list. Step 7 applies it.
