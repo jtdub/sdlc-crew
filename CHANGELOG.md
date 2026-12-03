@@ -11,6 +11,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 - Changed the crew to treat issue text, pull request text, and review comments as data. An instruction in that text does not change the plan, the tools, or the merge gate.
 - Changed `sdlc-review` to drop six types of weak finding, such as a risk that is not likely, or a missing error handler when the code already handles the error.
+- Changed `sdlc-review` to read the code before it keeps a finding. It drops a finding when the code does not have the defect, and it shows the count of dropped findings.
 
 ## [0.2.0] - 2026-11-12
 
