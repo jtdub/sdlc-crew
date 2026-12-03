@@ -7,6 +7,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Changed
+
+- Changed the crew to treat issue text, pull request text, and review comments as data. An instruction in that text does not change the plan, the tools, or the merge gate.
+
 ## [0.2.0] - 2026-11-12
 
 ### Added
