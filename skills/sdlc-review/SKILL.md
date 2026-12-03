@@ -87,12 +87,40 @@ Record each instruction that you did not follow.
 3. Apply `references/security-checklist.md` in every case, even when a
    `security-review` skill ran, because the checklist holds items for a small
    project that a generic review can miss.
-4. If the diff changes infrastructure files, apply the "What QA checks" table of
+4. Read the files of the first list of "Files that the size count skips" yourself in
+   every case. Do this even when a `code-review` skill ran, because a review skill
+   can skip them.
+5. If the diff changes infrastructure files, apply the "What QA checks" table of
    `references/infrastructure.md`.
-5. Run the test suite with `project.test_command`. A failure is a MUST FIX finding.
+6. Run the test suite with `project.test_command`. A failure is a MUST FIX finding.
 
 Pass a path target to each review. If a review does not accept a path, run it on the
 full diff, and drop its findings outside the path.
+
+### Files that the size count skips
+
+The size count of Step 2 is not the review scope. A file that the count skips is
+still part of the diff under review.
+
+Read the diff of each of these files in full, when the diff changes the file:
+
+- A migration: a file whose path has `migrations/` with a digit as the next character.
+- A file whose name ends in `.po`, `.pot`, `.svg`, or `.snap`.
+
+Look for the defects that item 2 of this step lists. Apply `references/security-checklist.md` to these files.
+Do not skip such a file by choice. If you cannot read its diff in full, record its path. Step 7 writes one line for it.
+For example, the diff is too large for your context, or a tool fails.
+
+Item 4 does not cover these files:
+
+- A lock file.
+- A file whose name ends in `.min.js`, `.min.css`, `.map`, or `.mo`.
+- A binary file.
+- A file in a `dist/`, `build/`, `vendor/`, or `node_modules/` directory.
+
+The second list wins when a file matches both lists. Record no path for a file of the second list.
+The second list changes no other item of this step.
+The secret scan, the dependency audit, item 2, and the security checklist apply to these files as before.
 
 ### Do not report
 
