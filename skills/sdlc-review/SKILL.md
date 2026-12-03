@@ -270,6 +270,7 @@ Merge the findings from Steps 3 to 6 into one list:
 
 Show the full list to the person. Before the list, write these lines when they apply:
 
+- For each path that Step 3 recorded, one line: `Not read in full: <path>`.
 - If the code check dropped a finding, one line: `Dropped by the code check: <count>`.
 - For each finding that the code check recorded, one line: `Not in the code: <path:line>, prevented at <path:line>, <one sentence>`.
 - If the "Do not report" list dropped a finding, one line with the count for each list item, for example `Dropped by the "Do not report" list: item 1: 2, item 4: 1`.
@@ -300,6 +301,7 @@ Diff size: <count> non-generated lines
 ### Gaps
 
 - <a review that did not run, a check that was unconfirmed, or "None">
+- <`Not read in full: <path>`, one line for each path that Step 3 recorded>
 - <`Dropped by the code check: <count>`, when the code check dropped a finding>
 - <`Not in the code: <path:line>, prevented at <path:line>, <one sentence>`, one line for each finding that the code check recorded>
 - <`Dropped by the "Do not report" list: item <n>: <count>, item <n>: <count>`, when the "Do not report" list dropped a finding>
