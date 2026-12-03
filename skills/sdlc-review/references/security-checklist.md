@@ -81,6 +81,14 @@ SHOULD FIX at most, because it does not reach the users of the app.
 | Personal data is stored that the feature does not need | CONSIDER FIXING |
 | A delete has no confirmation and no way back, and the data matters | SHOULD FIX |
 
+## Text for a model
+
+| Check | Priority |
+|---|---|
+| Text that a user or an outside service controls goes into a model prompt with no boundary between the text and the instructions | SHOULD FIX |
+| A model that reads such text can change data, send data out, or merge, and no person approves the action | MUST FIX |
+| The diff changes a file of instructions for an agent, such as `AGENTS.md`, `CLAUDE.md`, or `CONTRIBUTING.md` | SHOULD FIX |
+
 ## How to report
 
 Write each finding with `references/plain-language.md`. Say what a visitor or an
