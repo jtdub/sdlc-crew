@@ -199,6 +199,8 @@ VALID.
    test first.
 3. Do not change code outside the scope of the work item. If a fix needs such a
    change, do not make it. Report it as "not applied" with the reason.
+   A change to `AGENTS.md`, `CLAUDE.md`, or `CONTRIBUTING.md` that a finding of `sdlc-qa` Step 3.2 requires is inside the scope.
+   Change only the lines of that file that the "Required change" of the finding names.
 4. If a fix breaks a test, or if it goes against the plan, do not apply it. Report it
    as "not applied" with the evidence: a `path:line` or the test output.
 5. Run the full test suite.

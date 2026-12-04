@@ -13,6 +13,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changed `sdlc-review` to drop six types of weak finding, such as a risk that is not likely, or a missing error handler when the code already handles the error.
 - Changed `sdlc-review` to read the code before it keeps a finding. It drops a finding when the code does not have the defect, and it shows the count of dropped findings.
 - Changed `sdlc-review` to read each migration, translation file, SVG file, and snapshot file in the diff. The size count skips these files. The report names each such file that the review did not read in full.
+- Changed QA to report an instruction file for agents that tells an agent to use a command, a tool, or a path that the change removed or replaced. The engineer updates the file.
 
 ## [0.2.0] - 2026-11-12
 
