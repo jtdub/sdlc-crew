@@ -175,7 +175,11 @@ Each pass does one thing:
 The loop still asks you to approve each plan. By default it never merges: it leaves
 each pull request for you. Set `loop.auto_merge: true` to let it turn on auto-merge.
 It does that only when the base branch has required status checks, and never for
-an item with the `human-merge` label. A lock file stops
+an item with the `human-merge` label. It also leaves the pull request for you when
+the last QA round has a MUST FIX finding or an acceptance criterion with no proof,
+when the review did not read a changed file in full, or when the change touches an
+`AGENTS.md`, `CLAUDE.md`, or `CONTRIBUTING.md` file.
+A lock file stops
 a second pass while one runs. The loop reports an old lock to you and does not
 remove it. The `loop` section of `.sdlc-crew.yaml` holds the labels and the limits.
 The loop works with GitHub Issues or `BACKLOG.md`, and with GitHub or no code host.
