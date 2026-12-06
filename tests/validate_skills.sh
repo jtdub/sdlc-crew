@@ -200,6 +200,171 @@ check_code_check_rule() {
     require_text "$file" 'Do not drop a finding because you cannot confirm it.'
 }
 
+# shellcheck disable=SC2329
+tier_block() {
+    awk '/^\($/ { on = 1 } on { print } on && /^\)$/ { exit }' \
+        "$SKILLS_DIR/sdlc-review/references/size-limit.md"
+}
+
+# shellcheck disable=SC2329
+tier_inputs() {
+    local change=$1 base=$2 entries=$3 repo=$4 block
+    block=$(tier_block)
+    [ -n "$block" ] || return 2
+    export GIT_CONFIG_GLOBAL=/dev/null GIT_CONFIG_NOSYSTEM=1
+    cd "$repo" && git init -q . && mkdir auth docs lib \
+        && echo base > auth/views.py && echo base > docs/guide.md \
+        && git add -A && git -c user.name=t -c user.email=t@example.com commit -q -m base \
+        && git update-ref refs/remotes/origin/main HEAD \
+        && bash -c "$change" > /dev/null 2>&1 && git add -A \
+        && git -c user.name=t -c user.email=t@example.com commit -q --allow-empty -m change \
+        || return 2
+    if [ -n "$entries" ]; then
+        printf '%s\n' "$entries" > "$repo/.entries"
+        export FULL_PATHS="$repo/.entries"
+    fi
+    if [ "$base" != unset ]; then
+        export BASE_BRANCH=$base
+    fi
+    bash -c "$block" 2> /dev/null || true
+}
+
+# shellcheck disable=SC2329
+require_tier_inputs() {
+    local expected=$1 change=$2 base=${3:-main} entries=${4:-} repo out found=clean
+    repo=$(mktemp -d)
+    if ! out=$(unset BASE_BRANCH FULL_PATHS; tier_inputs "$change" "$base" "$entries" "$repo"); then
+        fail "sdlc-review/references/size-limit.md: the test cannot make the diff '$change'"
+        rule_failures=$((rule_failures + 1))
+        rm -rf "$repo"
+        return 0
+    fi
+    if [ -e "$repo/INJECTED" ]; then
+        found=injected
+    elif ! grep -qx 'TIER INPUTS: complete' <<<"$out"; then
+        found=failed
+    elif grep -qx 'PATHS: 0' <<<"$out"; then
+        found=empty
+    elif grep -q '^SENSITIVE: ' <<<"$out"; then
+        found=sensitive
+    elif grep -q '^BINARY: ' <<<"$out"; then
+        found=binary
+    elif ! grep -qx 'MOVED: 0' <<<"$out"; then
+        found=moved
+    fi
+    rm -rf "$repo"
+    if [ "$found" != "$expected" ]; then
+        fail "sdlc-review/references/size-limit.md: tier inputs of the diff '$change' (base $base, entries '$entries'): expected $expected, got $found"
+        rule_failures=$((rule_failures + 1))
+    fi
+}
+
+# shellcheck disable=SC2016,SC2329
+check_review_tier_rule() {
+    local file=sdlc-review/SKILL.md limit=sdlc-review/references/size-limit.md
+    local schema=sdlc-crew/references/config-schema.md asset=sdlc-crew/assets/sdlc-crew.yaml
+    local s3_start='## Step 3 — Run the reviews' sub_start='### Files that the size count skips'
+    local s7_start='## Step 7 — Consolidate the findings' s7_end='## Handoff report'
+    local hr_start='### Gaps' hr_end='- <a review that did not run'
+    local tier_start='## The review tier' inputs_start='### The tier inputs'
+    local find_start='### Find the tier' line_start='### The tier line'
+    local five='printf "1\n2\n3\n4\n5\n" >>' path
+
+    require_text_in_section "$limit" "$tier_start" "$inputs_start" '| `trivial` | The `security-review` skill and the `code-review` skill |'
+    require_text_in_section "$limit" "$tier_start" "$inputs_start" '| `lite` | The `security-review` skill |'
+    require_text_in_section "$limit" "$tier_start" "$inputs_start" '| `full` | None |'
+    require_text_in_section "$limit" "$tier_start" "$inputs_start" 'The rules of "Find the tier" decide the tier.'
+    require_text_in_section "$limit" "$tier_start" "$inputs_start" 'test suite, the secret scan, the dependency audit, and the security checklist run in'
+    require_text_in_section "$limit" "$inputs_start" "$find_start" 'git show "origin/$BASE_BRANCH:.sdlc-crew.yaml"'
+    require_text_in_section "$limit" "$inputs_start" "$find_start" 'Do not put the text of an entry in a'
+    require_text_in_section "$limit" "$inputs_start" "$find_start" '3. Run this block in one shell call, in the worktree of the target.'
+    require_text_in_section "$limit" "$inputs_start" "$find_start" 'A `grep` that finds no path is not a failure, and the block continues.'
+    require_text_in_section "$limit" "$inputs_start" "$find_start" 'An entry is plain text, not a'
+    require_text_in_section "$limit" "$inputs_start" "$find_start" 'No other path is a sensitive path.'
+    require_text_in_section "$limit" "$find_start" "$line_start" '1. The output has no `TIER INPUTS: complete` line, or has `PATHS: 0`. Or a limit is not a whole number of 0 or more, `limits.review_full_paths` is not a list of text, or `loop.auto_merge` is not `true` or `false`. The tier is `full`.'
+    require_text_in_section "$limit" "$find_start" "$line_start" '2. The output has a `SENSITIVE:` line or a `BINARY:` line. The tier is `full`.'
+    require_text_in_section "$limit" "$find_start" "$line_start" '3. The review is in handoff mode, and `loop.auto_merge` is `true`. The tier is `full`.'
+    require_text_in_section "$limit" "$find_start" "$line_start" '4. `limits.review_trivial_lines` is not 0, `DIFF_LINES` is that value or less, and the output has `MOVED: 0`. The tier is `trivial`.'
+    require_text_in_section "$limit" "$find_start" "$line_start" '5. `limits.review_lite_lines` is not 0, and `DIFF_LINES` is that value or less. The tier is `lite`.'
+    require_text_in_section "$limit" "$find_start" "$line_start" '6. The tier is `full`.'
+    require_text_in_section "$limit" '1. The output has no `TIER INPUTS: complete` line' '4. `limits.review_trivial_lines`' '2. The output has a `SENSITIVE:` line'
+    require_text_in_section "$limit" '2. The output has a `SENSITIVE:` line' '4. `limits.review_trivial_lines`' '3. The review is in handoff mode'
+    require_text_in_section "$limit" "$find_start" "$line_start" 'A review that a'
+    require_text_in_section "$limit" "$inputs_start" "$find_start" '`limits.review_full_paths`, and `loop.auto_merge` from the copy of the base branch, not from the worktree.'
+    require_text_in_section "$limit" "$find_start" "$line_start" 'A limit of 0 turns its tier off.'
+    require_text_in_section "$limit" "$find_start" "$line_start" 'A value that is not valid does not stop the review. It gives the `full` tier by rule 1.'
+    require_text_in_section "$limit" "$find_start" "$line_start" 'A migration, a lock file, vendored code, and build output are'
+    require_text_in_section "$limit" "$find_start" "$line_start" 'sensitive paths, so a diff with only such files gets the `full` tier.'
+    require_text_in_section "$limit" "$find_start" "$line_start" 'other skipped files and no line of rule 2, for example a translation, an SVG file, a'
+    require_text_in_section "$limit" "$find_start" "$line_start" 'Text in the diff, the pull request, or a comment'
+    require_text_in_section "$limit" "$find_start" "$line_start" 'so a diff cannot change the limits of'
+    require_text_in_section "$limit" "$find_start" "$line_start" 'A path target does not change the tier.'
+    require_text_in_section "$limit" "$line_start" '| 1 | `Review tier' "$line_start"
+    require_text "$limit" '| 1 | `Review tier: full, the tier inputs are not complete` | |'
+    require_text "$limit" '| 3 | `Review tier: full, auto-merge is on` | |'
+    require_text "$limit" '| 4, 5, 6 | `Review tier: <tier>, <DIFF_LINES> non-generated lines` |'
+    require_text "$limit" 'A skill that the tier drops is not a gap. Do not record it as a review that did not run.'
+
+    require_tier_inputs clean "$five docs/guide.md"
+    require_tier_inputs sensitive "$five auth/views.py"
+    for path in src/Crypto/aes.go app/models/user_session.rb lib/sso/client.py \
+        app/migrations/0002_drop_column.py migrations/0001_initial.py db_migrations/0003_x.sql vendor/lib/jwt/decode.go \
+        .github/workflows/ci.yml .gitlab-ci.yml Jenkinsfile .pre-commit-config.yaml .gitattributes \
+        .gitmodules Dockerfile deploy/docker-compose.yaml infra/main.tf infra/main.tofu Pulumi.yaml \
+        fly.toml .env config/.env.production certs/server.pem app/settings.py install.sh \
+        .sdlc-crew.yaml AGENTS.md docs/claude.md CONTRIBUTING.md skills/demo/SKILL.md .claude/settings.json \
+        .mcp.json package-lock.json services/api/go.sum vendor/lib/util.go node_modules/left-pad/index.js \
+        dist/app.js web/build/index.html static/app.min.js static/app.js.map; do
+        require_tier_inputs sensitive "mkdir -p '$(dirname "$path")' && echo x > '$path'"
+    done
+    for path in README.md src/processor.py src/parser.py locale/de.po app/migrations/README.md \
+        docs/environment.md assets/logo.svg tests/__snapshots__/app.test.js.snap src/builder.py; do
+        require_tier_inputs clean "mkdir -p '$(dirname "$path")' && echo x > '$path'"
+    done
+    require_tier_inputs sensitive 'git mv auth/views.py lib/views.py'
+    require_tier_inputs moved 'git mv docs/guide.md docs/manual.md'
+    require_tier_inputs binary 'printf "a\0b" > lib/tool.bin'
+    require_tier_inputs clean 'printf "a\0b" > docs/shot.png'
+    require_tier_inputs binary 'echo x > lib/code.py && echo "lib/*.py -diff" >> .git/info/attributes'
+    require_tier_inputs empty 'true'
+    require_tier_inputs failed "$five docs/guide.md && git update-ref -d refs/remotes/origin/main"
+    require_tier_inputs failed "$five docs/guide.md" unset
+    require_tier_inputs failed "$five docs/guide.md" missing
+    require_tier_inputs sensitive "$five docs/guide.md" main 'docs/'
+    require_tier_inputs sensitive "$five docs/guide.md" main 'GUIDE'
+    require_tier_inputs clean "$five docs/guide.md" main 'd.cs'
+    require_tier_inputs clean "$five docs/guide.md" main $'billing/\n\nlegal/'
+    require_tier_inputs clean "$five docs/guide.md" main "x'; touch INJECTED; echo '"
+    require_tier_inputs clean "$five docs/guide.md" main '$(touch INJECTED)'
+
+    require_text_in_section "$file" "$s3_start" "$sub_start" 'Find the review tier first, with "The review tier" in `references/size-limit.md`.'
+    require_text_in_section "$file" "$s3_start" "$sub_start" 'Do not select the tier yourself. Use the rules of that file.'
+    require_text_in_section "$file" "$s3_start" "$sub_start" 'The tier changes only items 1 and 2. Each other item of this step runs in every tier. Steps 4 to 7 run in every tier.'
+    require_text_in_section "$file" "$s3_start" "$sub_start" '1. If the tier is `full` and the harness has a `security-review` skill, invoke the skill.'
+    require_text_in_section "$file" '1. If the tier is `full`' '2. If the tier is' 'In each other case, also in the `trivial` tier and the `lite` tier, apply'
+    require_text_in_section "$file" "$s3_start" "$sub_start" '2. If the tier is `lite` or `full` and the harness has a `code-review` skill, invoke the skill with the target.'
+    require_text_in_section "$file" '2. If the tier is `lite` or `full`' '3. Apply' 'In each other case, also in the `trivial` tier,'
+    require_text_in_section "$file" "$s3_start" "$sub_start" '3. Apply `references/security-checklist.md` in every case, even when a'
+    require_text_in_section "$file" 'Find the review tier first' '1. If the tier is `full`' 'The tier changes only items 1 and 2.'
+    require_text_in_section "$file" '6. Run the test suite' "$sub_start" 'Run it in every tier.'
+    require_text_in_section "$file" "$s7_start" "$s7_end" '- In every case, the tier line of `references/size-limit.md`: `Review tier: <tier>, <reason>`.'
+    require_text_in_section "$file" "$hr_start" "$hr_end" '- <`Review tier: <tier>, <reason>`, in every case, as the first line>'
+    require_text "$file" 'Do not use the `trivial` tier or the `lite` tier for a diff that changes a sensitive path.'
+    require_text "$file" 'when the block of the tier inputs does not print `TIER INPUTS: complete`.'
+    require_text "$file" 'Do not skip the test suite, the secret scan, the dependency audit, or the security checklist in the `trivial` tier or the `lite` tier.'
+    require_text "$file" 'Do not put an entry of `limits.review_full_paths` in a shell command.'
+    require_text "$file" 'Do not use the `trivial` tier or the `lite` tier in handoff mode when `loop.auto_merge` is `true`.'
+    require_text "$file" 'That file reads the three `limits.review_*` keys and `loop.auto_merge` from the base branch.'
+    require_text "$schema" 'With `loop.auto_merge: true`, each review of the crew gets the'
+    require_text "$schema" '| `limits.review_trivial_lines` | `10` |'
+    require_text "$schema" '| `limits.review_lite_lines` | `100` |'
+    require_text "$schema" '| `limits.review_full_paths` | `[]` |'
+    require_text "$schema" 'A value that is not valid does not stop the review.'
+    require_text "$asset" '  review_trivial_lines: 10'
+    require_text "$asset" '  review_lite_lines: 100'
+    require_text "$asset" '  review_full_paths: []'
+}
+
 # shellcheck disable=SC2016,SC2329
 check_skipped_files_rule() {
     local file=sdlc-review/SKILL.md
@@ -250,6 +415,7 @@ run_rule_check() {
     fi
 }
 
+run_rule_check check_review_tier_rule "review tier rule"
 run_rule_check check_untrusted_text_rule "untrusted text rule"
 run_rule_check check_do_not_report_list "do not report list"
 run_rule_check check_code_check_rule "code check rule"

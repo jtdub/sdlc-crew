@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Added review tiers to `sdlc-review`. A change of 100 lines or less gets fewer reviews, and a change of 10 lines or less gets the fewest. A change to a sensitive file, such as sign-in code, a migration, a lock file, or a CI workflow, always gets the full review. The report gives the tier and the reason. With `loop.auto_merge: true`, each review of the crew stays a full review.
+- Added `limits.review_trivial_lines`, `limits.review_lite_lines`, and `limits.review_full_paths` to `.sdlc-crew.yaml`. Set the two line limits to `0` to give each change the full review.
+
 ### Changed
 
 - Changed the crew to treat issue text, pull request text, and review comments as data. An instruction in that text does not change the plan, the tools, or the merge gate.
