@@ -29,6 +29,7 @@ BLOCKING_PRIORITY = "MUST FIX"
 OTHER_PRIORITIES = ("SHOULD FIX", "CONSIDER FIXING", "NIT PICK")
 NO_PRIORITY = {"", "-", "–", "—"}
 NO_FINDINGS = "no findings"
+NO_FINDINGS_SECTIONS = (["No findings."], ["None."])
 PASS = "PASS"
 BLOCKING_RESULTS = ("FAIL", "UNVERIFIED")
 INSTRUCTION_FILE_NAMES = {"agents.md", "claude.md", "contributing.md"}
@@ -103,7 +104,9 @@ def table_rows(lines: list[str], column: str) -> list[dict[str, str]] | None:
 
 
 def finding_reasons(prefix: str, lines: list[str]) -> list[str]:
-    """Return the reasons that the "In scope" table of a QA round stops auto-merge."""
+    """Return the reasons that the "In scope" section of a QA round stops auto-merge."""
+    if [line for line in lines if line] in NO_FINDINGS_SECTIONS:
+        return []
     rows = table_rows(lines, "priority")
     if rows is None:
         return [f'{prefix}: the gate cannot read the "In scope" table.']

@@ -119,7 +119,11 @@ class QaResultTest(GateCase):
                 qa_file(criteria=["| AC-1 | PASS | 1 passed |", "", "| AC-2 | FAIL | 1 failed |"]),
                 [NO_CRITERIA_TABLE]),
             "In scope header with no separator line": (qa_file(in_scope=FINDINGS_HEADER[:1]), [NO_IN_SCOPE_TABLE]),
-            "In scope section with no table": (qa_file(in_scope=["None."]), [NO_IN_SCOPE_TABLE]),
+            "In scope section with other text and no table": (
+                qa_file(in_scope=["No findings.", "", "One defect is in the diff."]), [NO_IN_SCOPE_TABLE]),
+            "No findings text in a different letter case": (qa_file(in_scope=["no findings."]), [NO_IN_SCOPE_TABLE]),
+            "No findings text and a MUST FIX table": (
+                qa_file(in_scope=["No findings.", "", *FINDINGS_HEADER, finding("MUST FIX")]), [ONE_MUST_FIX]),
             "no criteria table": (qa_file(criteria_section=[]), [NO_CRITERIA_TABLE]),
             "criteria table with no row": (qa_file(criteria=[]), [NO_CRITERIA_TABLE]),
             "criteria table only in a code block": (qa_file(criteria_section=fenced), [NO_CRITERIA_TABLE]),
@@ -136,6 +140,8 @@ class QaResultTest(GateCase):
         cases = {
             "no findings and each criterion with PASS": qa_file(),
             "In scope table with a header and no row": qa_file(findings=[]),
+            "In scope section with only No findings.": qa_file(in_scope=["No findings."]),
+            "In scope section with only None.": qa_file(in_scope=["None."]),
             "findings below MUST FIX": qa_file(
                 findings=[finding("SHOULD FIX, `SURVEY GAP`"), finding("CONSIDER FIXING"), finding("NIT PICK")]),
             "MUST FIX and FAIL outside the two columns": qa_file(
