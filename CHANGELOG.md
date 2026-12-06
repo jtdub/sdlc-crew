@@ -13,6 +13,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Changed `sdlc-review` to drop six types of weak finding, such as a risk that is not likely, or a missing error handler when the code already handles the error.
 - Changed `sdlc-review` to read the code before it keeps a finding. It drops a finding when the code does not have the defect, and it shows the count of dropped findings.
 - Changed `sdlc-review` to read each migration, translation file, SVG file, and snapshot file in the diff. The size count skips these files. The report names each such file that the review did not read in full.
+- Changed `sdlc-loop` to leave auto-merge off when the last QA round has a MUST FIX finding, or an acceptance criterion with no proof. The item gets the `needs-human` label.
+- Changed `sdlc-loop` to leave auto-merge off when a pull request changes an instruction file for agents, or when the review did not read a changed file in full. You read the file and merge.
 
 ## [0.2.0] - 2026-11-12
 
