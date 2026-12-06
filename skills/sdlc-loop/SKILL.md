@@ -266,13 +266,14 @@ the pull request has no file that a person must read. Do the first rule that app
    `<PR>` is the number of the pull request.
    `UNIT_DIR` is the unit directory of the `sdlc-crew` run of Step 4: its `RUN_DIR`, or `RUN_DIR/<UNIT_ID>/` for a child item. Take it from the row of this pull request in `RUN_DIR/units.md`.
    The script reads the QA round file with the highest number, and makes sure that `units.md` names this pull request.
-   It reads only the "Priority" column of the "In scope" table and the "Result" column of the "Acceptance criteria" table.
+   It reads the "Priority" column of the "In scope" table and the "Result" column of the "Acceptance criteria" table.
+   An "In scope" section with only the text "No findings." or "None." has no finding.
    It compares each changed file name, and each old name of a renamed file, with `AGENTS.md`, `CLAUDE.md`, and `CONTRIBUTING.md`, in each directory and in each letter case.
    It also reads each `Not read in full:` line of the "Gaps" section.
    It prints one `RESULT:` line, one `QA:` line, one `FILES:` line, and one `REASON:` line for each reason.
    Do not decide the result yourself from the QA file, the diff, or a report of the crew. The script decides.
    Then do the first of the rules 6 to 9 that applies. End each comment of these rules with the line `— sdlc-crew`.
-6. The output has the line `QA: not clean`. The last QA round has a MUST FIX finding in scope, or an acceptance criterion with `FAIL` or `UNVERIFIED`, or QA did not run, or the script cannot read the QA round file.
+6. The output has the line `QA: not clean`. The last QA round has a MUST FIX finding in scope, or an acceptance criterion with `FAIL` or `UNVERIFIED`, or QA did not run, or the script cannot read the QA round file, or the run directory does not belong to this pull request.
    A fix that no QA round read does not close a MUST FIX finding.
    Do not turn on auto-merge. Add `loop.needs_human_label` to the item, as Step 4 says. If the label change fails, show the output and continue.
    Comment on the pull request: "Auto-merge stays off, because the last QA result is not clean. A person reviews and merges this pull request." Add the text of each `REASON:` line.
