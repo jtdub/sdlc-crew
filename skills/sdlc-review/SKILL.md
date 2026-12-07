@@ -79,7 +79,7 @@ Record each instruction that you did not follow.
 
 Find the review tier first, with "The review tier" in `references/size-limit.md`.
 The tier is `trivial`, `lite`, or `full`. Do not select the tier yourself. Use the rules of that file.
-That file reads the three `limits.review_*` keys from the base branch. It reads `loop.auto_merge` from the base branch and from the file of Step 1.
+That file reads the three `limits.review_*` keys from the base branch. It reads `loop.auto_merge` from the base branch and from the file of the main checkout.
 The tier changes only items 1 and 2. Each other item of this step runs in every tier. Steps 4 to 7 run in every tier.
 
 1. If the tier is `full` and the harness has a `security-review` skill, invoke the skill.

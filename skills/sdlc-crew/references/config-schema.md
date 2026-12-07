@@ -77,7 +77,7 @@ tell the person which key is wrong and which values are accepted.
 The three `limits.review_*` keys are different. `sdlc-review` reads them from the copy
 of the base branch. A value that is not valid does not stop the review. It gives the
 `full` review tier. With `loop.auto_merge: true`, each review of the crew gets the
-`full` review tier. It also reads `loop.auto_merge` from the file of Step 1.
+`full` review tier. It also reads `loop.auto_merge` from the file of the main checkout.
 
 ## Environment variables for tokens
 

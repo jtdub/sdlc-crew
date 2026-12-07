@@ -75,7 +75,7 @@ every tier.
 Do these three steps in order.
 
 1. Read `limits.review_trivial_lines`, `limits.review_lite_lines`,
-   `limits.review_full_paths`, and `loop.auto_merge` from the copy of the base branch, not from the worktree.
+   and `limits.review_full_paths` from the copy of the base branch, not from the worktree.
    The diff under review can change the copy of the worktree:
 
    ```bash
@@ -85,8 +85,11 @@ Do these three steps in order.
    `BASE_BRANCH` is the base of Step 2 of `sdlc-review`: the base branch of the pull
    request, or the default branch. If the base branch has no `.sdlc-crew.yaml`, or the
    file does not set a key, use the default of the key.
-   Read `loop.auto_merge` also from the `.sdlc-crew.yaml` that Step 1 of `sdlc-review` reads.
-   Keep the two values apart. Rule 3 uses both.
+   Read `loop.auto_merge` from that copy, and also from the `.sdlc-crew.yaml` at the root of the main checkout.
+   That is the file that `sdlc-loop` and `sdlc-crew` read. The main checkout is the first
+   `worktree` line of `git worktree list --porcelain`. Rule 3 uses both values.
+   If the file of the main checkout is missing or not readable, the copy of the base
+   branch alone decides. A value that is not valid gives the `full` tier by rule 1.
 2. If `limits.review_full_paths` has entries, write them to a new file with the file
    tool of the harness, one entry on each line. Do not put the text of an entry in a
    shell command. `FULL_PATHS` is the path of that file.
@@ -164,7 +167,7 @@ Do the first rule that applies:
 
 1. The output has no `TIER INPUTS: complete` line, or has `PATHS: 0`. Or a limit is not a whole number of 0 or more, `limits.review_full_paths` is not a list of text, or `loop.auto_merge` is not `true` or `false`. The tier is `full`.
 2. The output has a `SENSITIVE:` line or a `BINARY:` line. The tier is `full`.
-3. The review is in handoff mode, and `loop.auto_merge` is `true` in the copy of the base branch or in the file of Step 1. The tier is `full`.
+3. The review is in handoff mode, and `loop.auto_merge` is `true` in the copy of the base branch or in the file of the main checkout. The tier is `full`.
 4. `limits.review_trivial_lines` is not 0, `DIFF_LINES` is that value or less, and the output has `MOVED: 0`. The tier is `trivial`.
 5. `limits.review_lite_lines` is not 0, and `DIFF_LINES` is that value or less. The tier is `lite`.
 6. The tier is `full`.
