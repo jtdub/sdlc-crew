@@ -85,6 +85,8 @@ Do these three steps in order.
    `BASE_BRANCH` is the base of Step 2 of `sdlc-review`: the base branch of the pull
    request, or the default branch. If the base branch has no `.sdlc-crew.yaml`, or the
    file does not set a key, use the default of the key.
+   Read `loop.auto_merge` also from the `.sdlc-crew.yaml` that Step 1 of `sdlc-review` reads.
+   Keep the two values apart. Rule 3 uses both.
 2. If `limits.review_full_paths` has entries, write them to a new file with the file
    tool of the harness, one entry on each line. Do not put the text of an entry in a
    shell command. `FULL_PATHS` is the path of that file.
@@ -96,6 +98,7 @@ Do these three steps in order.
   set -eu
   BASE="origin/$BASE_BRANCH"
   T=$(mktemp -d)
+  trap 'rm -rf "$T"' EXIT
   git rev-parse -q --verify "$BASE^{commit}" > /dev/null
   git diff --no-renames --numstat -z "$BASE...HEAD" > "$T/numstat"
   git diff -M --diff-filter=R --name-only -z "$BASE...HEAD" > "$T/moved"
@@ -161,7 +164,7 @@ Do the first rule that applies:
 
 1. The output has no `TIER INPUTS: complete` line, or has `PATHS: 0`. Or a limit is not a whole number of 0 or more, `limits.review_full_paths` is not a list of text, or `loop.auto_merge` is not `true` or `false`. The tier is `full`.
 2. The output has a `SENSITIVE:` line or a `BINARY:` line. The tier is `full`.
-3. The review is in handoff mode, and `loop.auto_merge` is `true`. The tier is `full`.
+3. The review is in handoff mode, and `loop.auto_merge` is `true` in the copy of the base branch or in the file of Step 1. The tier is `full`.
 4. `limits.review_trivial_lines` is not 0, `DIFF_LINES` is that value or less, and the output has `MOVED: 0`. The tier is `trivial`.
 5. `limits.review_lite_lines` is not 0, and `DIFF_LINES` is that value or less. The tier is `lite`.
 6. The tier is `full`.

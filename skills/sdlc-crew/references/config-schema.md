@@ -39,7 +39,7 @@ does not set. Each key has the default in the table.
 | `limits.max_pr_lines` | `500` | The maximum count of non-generated changed lines in one pull request. |
 | `limits.review_trivial_lines` | `10` | `sdlc-review` gives a diff of this count of non-generated changed lines or less the `trivial` review tier. `0` turns the tier off. See "The review tier" in `sdlc-review/references/size-limit.md`. |
 | `limits.review_lite_lines` | `100` | `sdlc-review` gives a diff of this count of non-generated changed lines or less the `lite` review tier. `0` turns the tier off. |
-| `limits.review_full_paths` | `[]` | Text of paths that always get the `full` review tier, for example `["billing/", "docs/api/"]`. An entry is plain text. `sdlc-review` adds these entries to its own list of sensitive paths. |
+| `limits.review_full_paths` | `[]` | Text of paths that always get the `full` review tier, for example `["billing/", "docs/api/"]`. An entry is plain text. Write each entry from the root of the repository, with no `./` or `/` at the start. `sdlc-review` adds these entries to its own list of sensitive paths. |
 | `limits.max_qa_rounds` | `3` | The maximum count of QA review and fix rounds for one pull request. |
 | `limits.max_ci_rounds` | `3` | The maximum count of CI check and fix rounds for one pull request before the crew asks the person. |
 | `loop.ready_label` | `status:ready` | The label that the `sdlc-loop` script puts on an item when all its blockers are closed. |
@@ -77,7 +77,7 @@ tell the person which key is wrong and which values are accepted.
 The three `limits.review_*` keys are different. `sdlc-review` reads them from the copy
 of the base branch. A value that is not valid does not stop the review. It gives the
 `full` review tier. With `loop.auto_merge: true`, each review of the crew gets the
-`full` review tier.
+`full` review tier. It also reads `loop.auto_merge` from the file of Step 1.
 
 ## Environment variables for tokens
 
