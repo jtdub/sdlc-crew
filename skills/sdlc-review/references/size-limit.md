@@ -167,7 +167,7 @@ Do the first rule that applies:
 
 1. The output has no `TIER INPUTS: complete` line, or has `PATHS: 0`. Or a limit is not a whole number of 0 or more, `limits.review_full_paths` is not a list of text, or `loop.auto_merge` is not `true` or `false`. The tier is `full`.
 2. The output has a `SENSITIVE:` line or a `BINARY:` line. The tier is `full`.
-3. The review is in handoff mode, and `loop.auto_merge` is `true` in the copy of the base branch or in the file of the main checkout. The tier is `full`.
+3. The review is in handoff mode, and `loop.auto_merge` is `true` in the copy of the base branch or in the `.sdlc-crew.yaml` of the main checkout. The tier is `full`.
 4. `limits.review_trivial_lines` is not 0, `DIFF_LINES` is that value or less, and the output has `MOVED: 0`. The tier is `trivial`.
 5. `limits.review_lite_lines` is not 0, and `DIFF_LINES` is that value or less. The tier is `lite`.
 6. The tier is `full`.
@@ -201,9 +201,13 @@ The report holds one line with the tier and the reason:
 
 | Rule | Line | Example |
 |---|---|---|
-| 1 | `Review tier: full, the tier inputs are not complete` | |
+| 1, the block did not complete | `Review tier: full, the tier inputs are not complete` | |
+| 1, `PATHS: 0` | `Review tier: full, the diff has no changed path` | |
+| 1, a value that is not valid | `Review tier: full, <key> is not valid` with the name of the key | `Review tier: full, limits.review_lite_lines is not valid` |
 | 2 | `Review tier: full, sensitive path <path>` with the path of the first `SENSITIVE:` or `BINARY:` line. Add `and <count> more` when the output has more such lines. | `Review tier: full, sensitive path auth/views.py and 2 more` |
 | 3 | `Review tier: full, auto-merge is on` | |
 | 4, 5, 6 | `Review tier: <tier>, <DIFF_LINES> non-generated lines` | `Review tier: lite, 42 non-generated lines` |
+
+For rule 1, use the first line that fits, in the order of the table.
 
 A skill that the tier drops is not a gap. Do not record it as a review that did not run.

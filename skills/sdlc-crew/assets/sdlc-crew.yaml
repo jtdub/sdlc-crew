@@ -73,13 +73,13 @@ plan_review: auto
 
 # Limits that keep a change reviewable.
 # The sdlc-review skill runs fewer reviews for a small change.
-#   review_trivial_lines - a change of this many lines or less gets the smallest review; 0 turns it off
-#   review_lite_lines    - a change of this many lines or less gets a medium review; 0 turns it off
-#   review_full_paths    - text of paths that always get the full review, such as "billing/"
+#   review_trivial_lines - a change of this many lines or less gets the `trivial` review; 0 turns it off
+#   review_lite_lines    - a change of this many lines or less gets the `lite` review; 0 turns it off
+#   review_full_paths    - text of paths that always get the `full` review, such as "billing/"
 # A change to a file for sign-in, secrets, a migration, a dependency lock, CI,
-# infrastructure, or agent instructions, or to this file, always gets the full review.
+# infrastructure, or agent instructions, or to this file, always gets the `full` review.
 # The review reads these three values from the base branch, so a change cannot lower
-# its own review. With loop.auto_merge: true, each review of the crew is a full review.
+# its own review. With loop.auto_merge: true, each review of the crew is a `full` review.
 limits:
   max_pr_lines: 500
   max_qa_rounds: 3

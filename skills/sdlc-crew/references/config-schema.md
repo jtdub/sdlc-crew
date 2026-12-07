@@ -74,10 +74,12 @@ it by eye. The file is small. Do not install a YAML parser for it.
 If a key is missing, use the default. If a value is not in the accepted set, stop and
 tell the person which key is wrong and which values are accepted.
 
-The three `limits.review_*` keys are different. `sdlc-review` reads them from the copy
-of the base branch. A value that is not valid does not stop the review. It gives the
-`full` review tier. With `loop.auto_merge: true`, each review of the crew gets the
-`full` review tier. It also reads `loop.auto_merge` from the file of the main checkout.
+The three `limits.review_*` keys are an exception to that rule. `sdlc-review` reads
+them from the copy of the base branch.
+A value that is not valid does not stop the review.
+It gives the `full` review tier, and the tier line names the key.
+With `loop.auto_merge: true`, each review of the crew gets the `full` review tier.
+`sdlc-review` also reads `loop.auto_merge` from the `.sdlc-crew.yaml` of the main checkout.
 
 ## Environment variables for tokens
 
