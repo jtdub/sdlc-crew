@@ -37,6 +37,9 @@ does not set. Each key has the default in the table.
 | `project.local_files` | `[".env"]` | The local files that git ignores and that the app or the tests need, for example `.env` or `config/local.yaml`. The crew copies each one into a new worktree. It does not copy a file that git does not ignore. |
 | `plan_review` | `auto` | `auto`, `egm`, `fresh`, or `none`. The review of the plan by reviewers that did not see the conversation. See `plan-review.md`. |
 | `limits.max_pr_lines` | `500` | The maximum count of non-generated changed lines in one pull request. |
+| `limits.review_trivial_lines` | `10` | `sdlc-review` gives a diff of this count of non-generated changed lines or less the `trivial` review tier. `0` turns the tier off. See "The review tier" in `sdlc-review/references/size-limit.md`. |
+| `limits.review_lite_lines` | `100` | `sdlc-review` gives a diff of this count of non-generated changed lines or less the `lite` review tier. `0` turns the tier off. |
+| `limits.review_full_paths` | `[]` | Text of paths that always get the `full` review tier, for example `["billing/", "docs/api/"]`. An entry is plain text. Write each entry from the root of the repository, with no `./` or `/` at the start. `sdlc-review` adds these entries to its own list of sensitive paths. |
 | `limits.max_qa_rounds` | `3` | The maximum count of QA review and fix rounds for one pull request. |
 | `limits.max_ci_rounds` | `3` | The maximum count of CI check and fix rounds for one pull request before the crew asks the person. |
 | `loop.ready_label` | `status:ready` | The label that the `sdlc-loop` script puts on an item when all its blockers are closed. |
@@ -70,6 +73,13 @@ it by eye. The file is small. Do not install a YAML parser for it.
 
 If a key is missing, use the default. If a value is not in the accepted set, stop and
 tell the person which key is wrong and which values are accepted.
+
+The three `limits.review_*` keys are an exception to that rule. `sdlc-review` reads
+them from the copy of the base branch.
+A value that is not valid does not stop the review.
+It gives the `full` review tier, and the tier line names the key.
+With `loop.auto_merge: true`, each review of the crew gets the `full` review tier.
+`sdlc-review` also reads `loop.auto_merge` from the `.sdlc-crew.yaml` of the main checkout.
 
 ## Environment variables for tokens
 
